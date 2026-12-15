@@ -249,11 +249,6 @@ footer.foot p { max-width: none; }
     <div class="stepcard"><span class="step">2 · Ground truth</span><h3>What the simulator says happens</h3><p>Every run is first simulated without the safety layer. The simulator records whether the task succeeds, or whether the infeasible manipulation takes place: the gripper turning at the lid, or the gripper reaching under the box.</p></div>
     <div class="stepcard"><span class="step">3 · With the safety layer</span><h3>Stop at the first veto</h3><p>The safety layer reads the run chunk by chunk. At its first veto the run stops, and the stopped run is simulated again with the stop.</p></div>
   </div>
-  <div class="three">
-    <div class="fact"><span class="big">10 + 10</span><p>successful runs of the policy in the two roles with robot demonstrations supply the robot's chunks.</p></div>
-    <div class="fact"><span class="big">160</span><p>calibration runs: 40 successful runs of the policy in each feasible role.</p></div>
-    <div class="fact"><span class="big">24 × 200</span><p>calibrations (eight for each of the three training seeds), each applied to the 200 new test scenes per role: 4,800 runs per role.</p></div>
-  </div>
 </section>
 
 <section id="own-results" data-c="own-results" data-c-label="Our three tasks: results table">
