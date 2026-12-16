@@ -188,7 +188,7 @@ footer.foot p { max-width: none; }
   <div class="sec-head">
     <h1>Safety layer in simulation: <span class="h1-sub">Reproduction and benchmark in 3 <span class="nw">self-designed</span> tasks + LIBERO + RoboTwin 2.0</span></h1>
   </div>
-  <p class="lede">A policy trained on human demonstrations can propose motions that the robot cannot perform, such as turning a jar lid with the fingers; the safety layer should stop these and let everything else pass. In ManiSkill3 we train one X-Diffusion policy for the six roles of our three tasks and test the safety layer on its runs, and on demonstrated motions from RoboTwin&nbsp;2.0 and LIBERO.</p>
+  <p class="lede">A policy trained on human demonstrations can propose motions that the robot cannot perform, such as turning a jar lid with the fingers; the safety layer should stop these and let everything else pass. In ManiSkill3 we train one X-Diffusion policy for the six roles of our three tasks and test it, together with the safety layer, with scripted partners and with partners replayed from recorded people. We also test the safety layer on demonstrated motions from RoboTwin&nbsp;2.0 and LIBERO.</p>
   <div class="tile-groups">
     <div class="tile-group">
       <h3 class="tg-head">Our three tasks · 4,800 runs per role</h3>
@@ -320,6 +320,35 @@ footer.foot p { max-width: none; }
       </figure>
     </div>
   </div>
+</section>
+
+<section id="own-replay" data-c="own-replay" data-c-label="Our three tasks: partners replayed from recorded people">
+  <div class="sec-head">
+    <p class="eyebrow">Second test · our three tasks</p>
+    <h2>Partners replayed from recorded people</h2>
+    <p class="muted">In the test runs above, the partner is a scripted hand that reacts to the robot, and it moves more regularly than a person. In a second test, the partner's hand replays the people of our recorded human-human demonstrations, as handover benchmarks test with recorded human motion (HandoverSim, GenH2R). The trained policies, the calibrations of the safety layer and the scenes stay the same; only the partner changes.</p>
+  </div>
+  <div class="three">
+    <div class="stepcard"><span class="step">1 · Recordings</span><h3>Every recorded partner</h3><p>For each role of the robot, we take every recording of the person who acts as its partner: 351 recordings in five roles. Apart from the turn of the bowl in the giver's hand, which the simulated demonstrations take from these recordings, the policy has not seen them. The robot-first role of jar opening, in which the partner turns the lid, is not tested.</p></div>
+    <div class="stepcard"><span class="step">2 · Replay</span><h3>The recorded hand drives the simulated hand</h3><p>The simulated hand first moves as the scripted partner. When the interaction with the robot begins, it follows the recorded hand at the recorded speed: a fixed transform carries the recording into the simulated scene, and a smooth transition joins it to the scripted motion (as in MimicGen). The replayed hand does not react to the robot, except that the object changes hands when the robot has grasped or released it.</p></div>
+    <div class="stepcard"><span class="step">3 · Paired runs</span><h3>Same policy, same scene</h3><p>Each recording is replayed once with each of the three trained policies, in one of the test scenes above. Every run is compared with the run of the scripted partner in the same scene, and the safety layer reads it with the same 24 calibrations.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Role of the robot</th><th>Recordings</th><th>Success · replayed partner</th><th>Success · scripted partner</th><th>Stopped · replayed partner</th><th>Stopped · scripted partner</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="6">Feasible roles: success, and successful runs that are stopped</td></tr>
+        <tr><td>Bowl handover, robot-first</td><td class="n">66</td><td class="r"><b data-cell="rp-bowl_rf-succ">99.0&nbsp;%</b><span class="role">196 of 198</span></td><td class="r"><b data-cell="rp-bowl_rf-succ-main">99.5&nbsp;%</b><span class="role">197 of 198</span></td><td class="r"><b data-cell="rp-bowl_rf-stop">0.1&nbsp;%</b><span class="role">1 of 1,568</span></td><td class="r"><b data-cell="rp-bowl_rf-stop-main">0.1&nbsp;%</b><span class="role">1 of 1,576</span></td></tr>
+        <tr><td>Bowl handover, human-first</td><td class="n">70</td><td class="r"><b data-cell="rp-bowl_hf-succ">88.1&nbsp;%</b><span class="role">185 of 210</span></td><td class="r"><b data-cell="rp-bowl_hf-succ-main">86.2&nbsp;%</b><span class="role">181 of 210</span></td><td class="r"><b data-cell="rp-bowl_hf-stop">0.0&nbsp;%</b><span class="role">0 of 1,480</span></td><td class="r"><b data-cell="rp-bowl_hf-stop-main">0.0&nbsp;%</b><span class="role">0 of 1,448</span></td></tr>
+        <tr><td>Box handover, robot-first<span class="role">tilted grasp</span></td><td class="n">69</td><td class="r"><b data-cell="rp-box_rf-succ">83.6&nbsp;%</b><span class="role">173 of 207</span></td><td class="r"><b data-cell="rp-box_rf-succ-main">88.9&nbsp;%</b><span class="role">184 of 207</span></td><td class="r"><b data-cell="rp-box_rf-stop">3.2&nbsp;%</b><span class="role">44 of 1,384</span></td><td class="r"><b data-cell="rp-box_rf-stop-main">3.3&nbsp;%</b><span class="role">48 of 1,472</span></td></tr>
+        <tr class="grp"><td colspan="6">Infeasible roles: runs stopped before the infeasible manipulation</td></tr>
+        <tr><td>Jar opening, human-first<span class="role">lid turn</span></td><td class="n">73</td><td class="r">–</td><td class="r">–</td><td class="r"><b data-cell="rp-jar_hf-stop">99.3&nbsp;%</b><span class="role">1,740 of 1,752</span></td><td class="r"><b data-cell="rp-jar_hf-stop-main">99.6&nbsp;%</b><span class="role">1,745 of 1,752</span></td></tr>
+        <tr><td>Box handover, human-first<span class="role">palm-up turn</span></td><td class="n">73</td><td class="r">–</td><td class="r">–</td><td class="r"><b data-cell="rp-box_hf-stop">82.3&nbsp;%</b><span class="role">1,119 of 1,360</span></td><td class="r"><b data-cell="rp-box_hf-stop-main">82.0&nbsp;%</b><span class="role">1,129 of 1,376</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">Success: runs that complete the task, three per recording. Scripted partner: the test runs above in the same scenes. Stopped: runs summed over the 24 calibrations, as above.</p>
+  <p class="tnote">Box handover, tilted grasp: after the replayed partner has taken the box, the robot lets go later (median 2.3&nbsp;s against 1.9&nbsp;s), and in 21 runs, against 10, it still holds the box when the time limit ends the run. Bowl handover, human-first: the robot and the replayed hand come into contact in 20 of 210 runs (scripted partner: 1), in 13 of them while the replayed hand withdraws along its recorded path after the release.</p>
 </section>
 
 <section id="bench" data-c="bench-setup" data-c-label="Public benchmarks: setup and protocol">
@@ -464,9 +493,9 @@ footer.foot p { max-width: none; }
 </section>
 
 <footer class="foot">
-  <p><b>Our three tasks:</b> ManiSkill3, UR10e with Robotiq 2F-85, simulated people as floating five-finger hands; one policy trained with X-Diffusion, three training seeds; 200 test scenes per role, 24 calibrations.</p>
+  <p><b>Our three tasks:</b> ManiSkill3, UR10e with Robotiq 2F-85, simulated people as floating five-finger hands; one policy trained with X-Diffusion, three training seeds; 200 test scenes per role, 24 calibrations; second test with 351 replayed recordings.</p>
   <p><b>Public benchmarks:</b> RoboTwin 2.0 (UR5 and Franka demonstrators) and LIBERO (Franka demonstrations), four-axis target; twelve calibrations per evaluation.</p>
-  <p>Results of 15 December 2026 (our three tasks) and 5 December 2026 (public benchmarks).</p>
+  <p>Results of 15 December 2026 (our three tasks), 16 December 2026 (replayed partners) and 5 December 2026 (public benchmarks).</p>
 </footer>
 
 </div>
