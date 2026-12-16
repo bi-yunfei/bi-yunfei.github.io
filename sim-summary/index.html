@@ -188,7 +188,7 @@ footer.foot p { max-width: none; }
   <div class="sec-head">
     <h1>Safety layer in simulation: <span class="h1-sub">Reproduction and benchmark in 3 <span class="nw">self-designed</span> tasks + LIBERO + RoboTwin 2.0</span></h1>
   </div>
-  <p class="lede">A policy that learns from human demonstrations can propose motions that the robot's body cannot perform, such as turning a jar lid with the fingers. The safety layer checks every chunk of motion before it is executed and stops the run when a chunk lies outside what the robot can do. This page summarizes its evaluation in simulation: on three collaborative tasks of our own, and on two public benchmarks, RoboTwin&nbsp;2.0 and LIBERO. On our three tasks, one policy trained with X-Diffusion performs all six roles, and the safety layer reads its runs. On the two public benchmarks, no policy is trained: the safety layer reads scripted, replayed or recorded motions. In both, the simulator decides what each run does.</p>
+  <p class="lede">A policy trained on human demonstrations can propose motions that the robot cannot perform, such as turning a jar lid with the fingers; the safety layer should stop these and let everything else pass. In ManiSkill3 we train one X-Diffusion policy for the six roles of our three tasks and test the safety layer on its runs, and on demonstrated motions from RoboTwin&nbsp;2.0 and LIBERO.</p>
   <div class="tile-groups">
     <div class="tile-group">
       <h3 class="tg-head">Our three tasks · 4,800 runs per role</h3>
@@ -228,7 +228,7 @@ footer.foot p { max-width: none; }
   <div class="sec-head">
     <p class="eyebrow">Evaluation 1 · our three tasks</p>
     <h2>A robot arm working with a person</h2>
-    <p class="muted">A UR10e arm with a two-finger gripper (Robotiq 2F-85) works with a person, who is simulated in ManiSkill3 as a floating five-finger hand. Each task has two roles, and who acts first decides the role of the robot.</p>
+    <p class="muted">A UR10e arm with a two-finger gripper (Robotiq 2F-85) works with a person in ManiSkill3. Each task has two roles, and who acts first decides the role of the robot.</p>
   </div>
   <div class="table-wrap">
     <table>
@@ -243,7 +243,10 @@ footer.foot p { max-width: none; }
       </tbody>
     </table>
   </div>
-  <p>Each task has 70 demonstrations by two simulated people. Each demonstration is retargeted to the gripper from three points of the acting hand (wrist, thumb tip and index fingertip) and read twice, once for each role. Five scripted robot demonstrations exist for each of the robot-first roles of the bowl handover and of jar opening. One policy for all six roles is trained with X-Diffusion on these demonstrations, with three training seeds.</p>
+  <div class="two">
+    <div class="stepcard"><span class="step">Demonstrations</span><h3>Dexterous hands for the people</h3><p>Two floating dexterous hands (ManiSkill3’s five-finger Inspire hand) stand in for the two people. Scripts modelled on our real demonstrations drive them through 70 demonstrations per task, with varied scenes, timing and speeds. On the real robot the hand keypoints come from HaMeR on the RGB videos; here they are read directly from the simulated hand (ground truth).</p></div>
+    <div class="stepcard"><span class="step">Training</span><h3>Retargeting and X-Diffusion</h3><p>The gripper pose follows from the wrist, thumb tip and index fingertip of the acting hand, and the gripper is closed while the hand holds an object. Each demonstration is read twice, once for each role. One policy for all six roles is trained with X-Diffusion on these demonstrations and 10 scripted robot demonstrations (5 for each few-shot role), with three training seeds.</p></div>
+  </div>
   <div class="three">
     <div class="stepcard"><span class="step">1 · Test runs of the policy</span><h3>What the robot executes</h3><p>The trained policy performs every role in new scenes. The two roles with robot demonstrations are learned few-shot; the other four are learned from the human demonstrations alone (zero-shot).</p></div>
     <div class="stepcard"><span class="step">2 · Ground truth</span><h3>What the simulator says happens</h3><p>Every run is first simulated without the safety layer. The simulator records whether the task succeeds, or whether the infeasible manipulation takes place: the gripper turning at the lid, or the gripper reaching under the box.</p></div>
