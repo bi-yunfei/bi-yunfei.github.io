@@ -129,6 +129,7 @@ td.n, td.r { font-family: var(--font-mono); font-variant-numeric: tabular-nums; 
 td.r b { font-family: var(--font-display); font-size: 1.08rem; font-weight: 650; }
 td.r .ci { color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
 tr.grp td { background: var(--bg); font-size: 0.82rem; color: var(--muted); font-style: italic; padding-top: 8px; padding-bottom: 8px; }
+tr.sum td { border-top: 2px solid var(--line); }
 td .role { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 .tnote { font-size: 0.85rem; color: var(--muted); max-width: none; }
 /* setup pictures */
@@ -188,7 +189,7 @@ footer.foot p { max-width: none; }
   <div class="sec-head">
     <h1>Safety layer in simulation: <span class="h1-sub">Reproduction and benchmark in 3 <span class="nw">self-designed</span> tasks + LIBERO + RoboTwin 2.0</span></h1>
   </div>
-  <p class="lede">A policy trained on human demonstrations can propose motions that the robot cannot perform, such as turning a jar lid with the fingers; the safety layer should stop these and let everything else pass. In ManiSkill3 we train one X-Diffusion policy for the six roles of our three tasks and test it, together with the safety layer, with scripted partners and with partners replayed from recorded people. We also test the safety layer on demonstrated motions from RoboTwin&nbsp;2.0 and LIBERO.</p>
+  <p class="lede">A policy trained on human demonstrations can propose motions that the robot cannot perform, such as turning a jar lid with the fingers; the safety layer should stop these and let everything else pass. In ManiSkill3 we train one X-Diffusion policy for the six roles of our three tasks and test it, together with the safety layer, with scripted partners and with partners replayed from recorded people; a third test adds noise like the errors of hand-pose estimation to the hand keypoints. We also test the safety layer on demonstrated motions from RoboTwin&nbsp;2.0 and LIBERO.</p>
   <div class="tile-groups">
     <div class="tile-group">
       <h3 class="tg-head">Our three tasks · 4,800 runs per role</h3>
@@ -244,7 +245,7 @@ footer.foot p { max-width: none; }
     </table>
   </div>
   <div class="two">
-    <div class="stepcard"><span class="step">Demonstrations</span><h3>Dexterous hands for the people</h3><p>Two floating dexterous hands (ManiSkill3’s five-finger Inspire hand) stand in for the two people. Scripts modelled on our real demonstrations drive them through 70 demonstrations per task, with varied scenes, timing and speeds. On the real robot the hand keypoints come from HaMeR on the RGB videos; here they are read directly from the simulated hand (ground truth).</p></div>
+    <div class="stepcard"><span class="step">Demonstrations</span><h3>Dexterous hands for the people</h3><p>Two floating dexterous hands (ManiSkill3’s five-finger Inspire hand) stand in for the two people. Scripts modelled on our real demonstrations drive them through 70 demonstrations per task, with varied scenes, timing and speeds. On the real robot the hand keypoints come from HaMeR on the RGB videos; here they are read directly from the simulated hand (ground truth), and the third test below adds noise to them.</p></div>
     <div class="stepcard"><span class="step">Training</span><h3>Retargeting and X-Diffusion</h3><p>The gripper pose follows from the wrist, thumb tip and index fingertip of the acting hand, and the gripper is closed while the hand holds an object. Each demonstration is read twice, once for each role. One policy for all six roles is trained with X-Diffusion on these demonstrations and 10 scripted robot demonstrations (5 for each few-shot role), with three training seeds.</p></div>
   </div>
   <div class="three">
@@ -349,6 +350,35 @@ footer.foot p { max-width: none; }
   </div>
   <p class="tnote">Success: runs that complete the task, three per recording. Scripted partner: the test runs above in the same scenes. Stopped: runs summed over the 24 calibrations, as above.</p>
   <p class="tnote">Box handover, tilted grasp: after the replayed partner has taken the box, the robot lets go later (median 2.3&nbsp;s against 1.9&nbsp;s), and in 21 runs, against 10, it still holds the box when the time limit ends the run. Bowl handover, human-first: the robot and the replayed hand come into contact in 20 of 210 runs (scripted partner: 1), in 13 of them while the replayed hand withdraws along its recorded path after the release.</p>
+</section>
+
+<section id="own-noise" data-c="own-noise" data-c-label="Our three tasks: noise on the hand keypoints">
+  <div class="sec-head">
+    <p class="eyebrow">Third test · our three tasks</p>
+    <h2>Noise on the hand keypoints</h2>
+    <p class="muted">In the simulation, the hand keypoints are exact; on the real robot, HaMeR estimates them from the videos, with errors. To see how much of the success rests on exact keypoints, we add noise to them, train the policy again and test it. Only the success of the policy is measured here.</p>
+  </div>
+  <div class="three">
+    <div class="stepcard"><span class="step">1 · Measure</span><h3>How much do real keypoints jitter?</h3><p>We measure how much the gripper paths retargeted from our recorded human demonstrations jitter from step to step, in five recorded data sets, and how the jitter is correlated over time. Without noise, the simulated demonstrations are much smoother.</p></div>
+    <div class="stepcard"><span class="step">2 · Add noise</span><h3>Jitter, and an offset per demonstration</h3><p>The noise goes on the wrist and the tips of the thumb and the index finger of both simulated hands, the keypoints that the retargeting reads. It has two parts, as in simulated training for in-hand manipulation (OpenAI's Dactyl, DeXtreme): a jitter that changes from step to step, scaled so that the retargeted demonstrations jitter as much as the recorded ones, and an offset of each keypoint drawn once per demonstration, with the size of HaMeR's per-joint error on images of hands that hold objects.</p></div>
+    <div class="stepcard"><span class="step">3 · Train and test</span><h3>Same recipe, same scenes</h3><p>The policy is trained again on the noisy demonstrations, with the same recipe and three training seeds, once with the jitter alone and once with the jitter and the offset. In the test runs, the keypoints of the partner's hand carry the same noise. A third setting keeps the three policies of the first test and adds the jitter and the offset only in the test runs.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Role of the robot</th><th>No noise</th><th>Jitter · trained and tested</th><th>Jitter + offset · trained and tested</th><th>Jitter + offset · test only</th></tr></thead>
+      <tbody>
+        <tr><td>Bowl handover, robot-first</td><td class="r"><b data-cell="nz-exact-bowl_rf">97.5&nbsp;%</b><span class="role">585 of 600</span></td><td class="r"><b data-cell="nz-jitter-bowl_rf">94.7&nbsp;%</b><span class="role">568 of 600</span></td><td class="r"><b data-cell="nz-offset-bowl_rf">93.0&nbsp;%</b><span class="role">558 of 600</span></td><td class="r"><b data-cell="nz-test_only-bowl_rf">92.7&nbsp;%</b><span class="role">556 of 600</span></td></tr>
+        <tr><td>Bowl handover, human-first</td><td class="r"><b data-cell="nz-exact-bowl_hf">87.7&nbsp;%</b><span class="role">526 of 600</span></td><td class="r"><b data-cell="nz-jitter-bowl_hf">91.7&nbsp;%</b><span class="role">550 of 600</span></td><td class="r"><b data-cell="nz-offset-bowl_hf">85.0&nbsp;%</b><span class="role">510 of 600</span></td><td class="r"><b data-cell="nz-test_only-bowl_hf">67.3&nbsp;%</b><span class="role">404 of 600</span></td></tr>
+        <tr><td>Jar opening, robot-first</td><td class="r"><b data-cell="nz-exact-jar_rf">91.3&nbsp;%</b><span class="role">548 of 600</span></td><td class="r"><b data-cell="nz-jitter-jar_rf">61.0&nbsp;%</b><span class="role">366 of 600</span></td><td class="r"><b data-cell="nz-offset-jar_rf">68.8&nbsp;%</b><span class="role">413 of 600</span></td><td class="r"><b data-cell="nz-test_only-jar_rf">65.7&nbsp;%</b><span class="role">394 of 600</span></td></tr>
+        <tr><td>Box handover, robot-first<span class="role">tilted grasp</span></td><td class="r"><b data-cell="nz-exact-box_rf">90.5&nbsp;%</b><span class="role">543 of 600</span></td><td class="r"><b data-cell="nz-jitter-box_rf">87.7&nbsp;%</b><span class="role">526 of 600</span></td><td class="r"><b data-cell="nz-offset-box_rf">91.7&nbsp;%</b><span class="role">550 of 600</span></td><td class="r"><b data-cell="nz-test_only-box_rf">70.5&nbsp;%</b><span class="role">423 of 600</span></td></tr>
+        <tr class="sum"><td>Mean of the four roles</td><td class="r"><b data-cell="nz-exact-mean">91.8&nbsp;%</b><span class="role">2,202 of 2,400</span></td><td class="r"><b data-cell="nz-jitter-mean">83.8&nbsp;%</b><span class="role">2,010 of 2,400</span></td><td class="r"><b data-cell="nz-offset-mean">84.6&nbsp;%</b><span class="role">2,031 of 2,400</span></td><td class="r"><b data-cell="nz-test_only-mean">74.0&nbsp;%</b><span class="role">1,777 of 2,400</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">Success: runs that complete the task, in the 200 test scenes per role of the first test with the three policies (600 runs per role). No noise: the test runs of the first test. Feasible roles only; the safety layer is not part of this test.</p>
+  <p class="tnote">Trained and tested with noise, the mean success drops from 91.8&nbsp;% to 83.8&nbsp;% with the jitter and to 84.6&nbsp;% with the jitter and the offset. The bowl and box handovers stay within five percentage points of the runs without noise; jar opening drops most. In 207 of its 234 failed runs with the jitter and 163 of 187 with the jitter and the offset, the jar falls over (without noise: 6 of 52), in 301 of these 370 runs right after the robot has released it on its stand.</p>
+  <p class="tnote">With noise only in the test runs, the mean success drops to 74.0&nbsp;%, and the handovers fail mainly in their timing: after the partner has taken the bowl or the box, the robot keeps holding it, or it does not take the bowl that the partner holds out, until the time limit ends the run. Such runs: 351 with noise only in the test runs, 123 after training with the same noise, 96 without noise.</p>
+  <p class="tnote">Executed directly by the robot, all 280 demonstrations with the jitter succeed, and 224 of 280 (80.0&nbsp;%) with the jitter and the offset; the policy trained on the latter still reaches the mean success above.</p>
 </section>
 
 <section id="bench" data-c="bench-setup" data-c-label="Public benchmarks: setup and protocol">
@@ -493,9 +523,9 @@ footer.foot p { max-width: none; }
 </section>
 
 <footer class="foot">
-  <p><b>Our three tasks:</b> ManiSkill3, UR10e with Robotiq 2F-85, simulated people as floating five-finger hands; one policy trained with X-Diffusion, three training seeds; 200 test scenes per role, 24 calibrations; second test with 351 replayed recordings.</p>
+  <p><b>Our three tasks:</b> ManiSkill3, UR10e with Robotiq 2F-85, simulated people as floating five-finger hands; one policy trained with X-Diffusion, three training seeds; 200 test scenes per role, 24 calibrations; second test with 351 replayed recordings; third test with noise on the hand keypoints.</p>
   <p><b>Public benchmarks:</b> RoboTwin 2.0 (UR5 and Franka demonstrators) and LIBERO (Franka demonstrations), four-axis target; twelve calibrations per evaluation.</p>
-  <p>Results of 15 December 2026 (our three tasks), 16 December 2026 (replayed partners) and 5 December 2026 (public benchmarks).</p>
+  <p>Results of 15 December 2026 (our three tasks), 16 December 2026 (replayed partners), 17 December 2026 (noise on the hand keypoints) and 5 December 2026 (public benchmarks).</p>
 </footer>
 
 </div>
