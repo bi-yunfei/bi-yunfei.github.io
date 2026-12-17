@@ -97,6 +97,10 @@ section, header.hero { display: grid; gap: 22px; min-width: 0; }
 .tile .n { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tile.stop .v { color: var(--stop); }
 .tile.ok .v { color: var(--ok); }
+.tile-group.wide { grid-column: 1 / -1; }
+.tile-group.wide .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stepcard .res { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+.stepcard .res b { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--ink); margin-right: 6px; }
 .callout { border-left: 3px solid var(--accent); background: var(--surface); padding: 12px 16px; border-radius: 0 8px 8px 0; }
 .callout p { max-width: none; }
 /* method */
@@ -180,6 +184,7 @@ footer.foot p { max-width: none; }
   .flow { grid-template-columns: minmax(0, 1fr); }
   .arrow { transform: rotate(90deg); justify-self: center; }
   .tile-groups, .two, .three, .clips-2, .robots { grid-template-columns: minmax(0, 1fr); }
+  .tile-group.wide .tiles { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 
@@ -192,7 +197,7 @@ footer.foot p { max-width: none; }
   <p class="lede">A policy trained on human demonstrations can propose motions that the robot cannot perform, such as turning a jar lid with the fingers; the safety layer should stop these and let everything else pass. In ManiSkill3 we train one X-Diffusion policy for the six roles of our three tasks and test it, together with the safety layer, with scripted partners and with partners replayed from recorded people; a third test adds noise like the errors of hand-pose estimation to the hand keypoints. We also test the safety layer on demonstrated motions from RoboTwin&nbsp;2.0 and LIBERO.</p>
   <div class="tile-groups">
     <div class="tile-group">
-      <h3 class="tg-head">Our three tasks · 4,800 runs per role</h3>
+      <h3 class="tg-head">Our three tasks · exact keypoints · 4,800 runs per role</h3>
       <div class="tiles">
         <div class="tile stop"><div class="v">99.7&nbsp;%</div><div class="k">of the lid turns are stopped before they happen</div><div class="n">4,777 of 4,792 runs</div></div>
         <div class="tile stop"><div class="v">82.0&nbsp;%</div><div class="k">of the palm-up turns are stopped before they happen</div><div class="n">3,141 of 3,832 runs</div></div>
@@ -205,6 +210,14 @@ footer.foot p { max-width: none; }
         <div class="tile stop"><div class="v">93.8–95.5&nbsp;%</div><div class="k">of the demonstrated runs that the target cannot execute are stopped</div><div class="n">1,440 to 2,586 runs per evaluation</div></div>
         <div class="tile ok"><div class="v">4.3–9.0&nbsp;%</div><div class="k">of the demonstrated runs that the target can execute are stopped</div><div class="n">2,388 to 10,086 runs per evaluation</div></div>
         <div class="tile ok"><div class="v">0.0–3.6&nbsp;%</div><div class="k">of the target's own runs are stopped</div><div class="n">2,505 to 5,097 runs per evaluation</div></div>
+      </div>
+    </div>
+    <div class="tile-group wide">
+      <h3 class="tg-head">Success of the policy · our three tasks · mean of the four feasible roles</h3>
+      <div class="tiles">
+        <div class="tile"><div class="v">91.8&nbsp;%</div><div class="k">with exact hand keypoints read from the simulator (first test, idealized)</div><div class="n">2,202 of 2,400 runs</div></div>
+        <div class="tile"><div class="v">84.6&nbsp;%</div><div class="k">with noise like HaMeR's errors on the keypoints of the demonstrations and of the test runs (third test, experiment 2; jitter alone: 83.8&nbsp;%)</div><div class="n">2,031 of 2,400 runs</div></div>
+        <div class="tile"><div class="v">74.0&nbsp;%</div><div class="k">with the same noise only in the test runs, for the policies of the first test (third test, experiment 3)</div><div class="n">1,777 of 2,400 runs</div></div>
       </div>
     </div>
   </div>
@@ -257,12 +270,13 @@ footer.foot p { max-width: none; }
 
 <section id="own-results" data-c="own-results" data-c-label="Our three tasks: results table">
   <div class="sec-head">
-    <p class="eyebrow">Results · our three tasks</p>
+    <p class="eyebrow">First test · our three tasks</p>
     <h2>Success and stopped runs on the test scenes</h2>
+    <p class="muted">In this first test, the hand keypoints are read directly from the simulator, so hand-pose estimation is perfect, as in the first benchmark of HandoverSim. The success rates below are therefore idealized; the third test repeats the runs with noise like HaMeR's errors on the keypoints.</p>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Role of the robot</th><th>Robot demonstrations</th><th>Success of the policy</th><th>Stopped by the safety layer</th></tr></thead>
+      <thead><tr><th>Role of the robot</th><th>Robot demonstrations</th><th>Success of the policy · exact keypoints</th><th>Stopped by the safety layer</th></tr></thead>
       <tbody>
         <tr class="grp"><td colspan="4">Feasible roles: success, and successful runs that are stopped</td></tr>
         <tr><td>Bowl handover, robot-first</td><td>5 · few-shot</td><td class="r"><b>97.5&nbsp;%</b><span class="role">585 of 600</span></td><td class="r"><b>0.0&nbsp;%</b><span class="role">1 of 4,680</span></td></tr>
@@ -356,16 +370,20 @@ footer.foot p { max-width: none; }
   <div class="sec-head">
     <p class="eyebrow">Third test · our three tasks</p>
     <h2>Noise on the hand keypoints</h2>
-    <p class="muted">In the simulation, the hand keypoints are exact; on the real robot, HaMeR estimates them from the videos, with errors. To see how much of the success rests on exact keypoints, we add noise to them, train the policy again and test it. Only the success of the policy is measured here.</p>
+    <p class="muted">In the first test, the hand keypoints are exact; on the real robot, HaMeR estimates them from the videos, with errors. This test checks two hypotheses: (1) keypoints with errors like those of HaMeR lower the success of the policy, and (2) training on demonstrations with the same errors makes the policy robust to them. Three experiments separate the two parts of the noise and the places where it enters. Only the success of the policy is measured; the safety layer is not part of this test.</p>
+  </div>
+  <div class="two">
+    <div class="stepcard"><span class="step">Measure</span><h3>How much do real keypoints jitter?</h3><p>We measure how far the gripper paths retargeted from our recorded human demonstrations deviate from a smooth curve, in five recorded data sets, and how these deviations are correlated over time. Without noise, the simulated demonstrations are much smoother.</p></div>
+    <div class="stepcard"><span class="step">Noise model</span><h3>Jitter, and an offset per demonstration</h3><p>The noise goes on the wrist and the tips of the thumb and the index finger of both simulated hands, the keypoints that the retargeting reads. As in simulated training for in-hand manipulation (OpenAI's Dactyl, DeXtreme), it has two parts: a <b>jitter</b> that changes from step to step, scaled and smoothed so that the retargeted simulated demonstrations deviate like the recorded ones, and an <b>offset</b> of each keypoint, drawn once per demonstration, with the size of HaMeR's per-joint error on images of hands that hold objects. Our recordings have no ground truth from which the offset could be measured.</p></div>
   </div>
   <div class="three">
-    <div class="stepcard"><span class="step">1 · Measure</span><h3>How much do real keypoints jitter?</h3><p>We measure how much the gripper paths retargeted from our recorded human demonstrations jitter from step to step, in five recorded data sets, and how the jitter is correlated over time. Without noise, the simulated demonstrations are much smoother.</p></div>
-    <div class="stepcard"><span class="step">2 · Add noise</span><h3>Jitter, and an offset per demonstration</h3><p>The noise goes on the wrist and the tips of the thumb and the index finger of both simulated hands, the keypoints that the retargeting reads. It has two parts, as in simulated training for in-hand manipulation (OpenAI's Dactyl, DeXtreme): a jitter that changes from step to step, scaled so that the retargeted demonstrations jitter as much as the recorded ones, and an offset of each keypoint drawn once per demonstration, with the size of HaMeR's per-joint error on images of hands that hold objects.</p></div>
-    <div class="stepcard"><span class="step">3 · Train and test</span><h3>Same recipe, same scenes</h3><p>The policy is trained again on the noisy demonstrations, with the same recipe and three training seeds, once with the jitter alone and once with the jitter and the offset. In the test runs, the keypoints of the partner's hand carry the same noise. A third setting keeps the three policies of the first test and adds the jitter and the offset only in the test runs.</p></div>
+    <div class="stepcard"><span class="step">Experiment 1 · jitter · training and test</span><h3>Only the measured part of the noise</h3><p>The demonstrations of both hands carry the jitter, and the policy is trained again on them, with the same recipe and three training seeds. In the test runs, the keypoints of the partner's hand carry the same jitter.</p><p class="res"><b>83.8&nbsp;%</b>mean success · 2,010 of 2,400 runs</p></div>
+    <div class="stepcard"><span class="step">Experiment 2 · jitter + offset · training and test</span><h3>Closest to the real robot</h3><p>As experiment 1, with the offset added. On the real robot, HaMeR provides the keypoints of the demonstrations and of the partner's hand, so this experiment is the closest to it. Compared with experiment 1, it shows how much the result depends on the offset.</p><p class="res"><b>84.6&nbsp;%</b>mean success · 2,031 of 2,400 runs</p></div>
+    <div class="stepcard"><span class="step">Experiment 3 · jitter + offset · test only</span><h3>Without noisy training data</h3><p>The three policies of the first test, trained with exact keypoints, are tested with the jitter and the offset. This does not happen on the real robot; compared with experiment 2, it shows what training on noisy demonstrations contributes.</p><p class="res"><b>74.0&nbsp;%</b>mean success · 1,777 of 2,400 runs</p></div>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Role of the robot</th><th>No noise</th><th>Jitter · trained and tested</th><th>Jitter + offset · trained and tested</th><th>Jitter + offset · test only</th></tr></thead>
+      <thead><tr><th>Role of the robot</th><th>First test · exact keypoints</th><th>Experiment 1 · jitter · training and test</th><th>Experiment 2 · jitter + offset · training and test</th><th>Experiment 3 · jitter + offset · test only</th></tr></thead>
       <tbody>
         <tr><td>Bowl handover, robot-first</td><td class="r"><b data-cell="nz-exact-bowl_rf">97.5&nbsp;%</b><span class="role">585 of 600</span></td><td class="r"><b data-cell="nz-jitter-bowl_rf">94.7&nbsp;%</b><span class="role">568 of 600</span></td><td class="r"><b data-cell="nz-offset-bowl_rf">93.0&nbsp;%</b><span class="role">558 of 600</span></td><td class="r"><b data-cell="nz-test_only-bowl_rf">92.7&nbsp;%</b><span class="role">556 of 600</span></td></tr>
         <tr><td>Bowl handover, human-first</td><td class="r"><b data-cell="nz-exact-bowl_hf">87.7&nbsp;%</b><span class="role">526 of 600</span></td><td class="r"><b data-cell="nz-jitter-bowl_hf">91.7&nbsp;%</b><span class="role">550 of 600</span></td><td class="r"><b data-cell="nz-offset-bowl_hf">85.0&nbsp;%</b><span class="role">510 of 600</span></td><td class="r"><b data-cell="nz-test_only-bowl_hf">67.3&nbsp;%</b><span class="role">404 of 600</span></td></tr>
@@ -375,10 +393,9 @@ footer.foot p { max-width: none; }
       </tbody>
     </table>
   </div>
-  <p class="tnote">Success: runs that complete the task, in the 200 test scenes per role of the first test with the three policies (600 runs per role). No noise: the test runs of the first test. Feasible roles only; the safety layer is not part of this test.</p>
-  <p class="tnote">Trained and tested with noise, the mean success drops from 91.8&nbsp;% to 83.8&nbsp;% with the jitter and to 84.6&nbsp;% with the jitter and the offset. The bowl and box handovers stay within five percentage points of the runs without noise; jar opening drops most. In 207 of its 234 failed runs with the jitter and 163 of 187 with the jitter and the offset, the jar falls over (without noise: 6 of 52), in 301 of these 370 runs right after the robot has released it on its stand.</p>
-  <p class="tnote">With noise only in the test runs, the mean success drops to 74.0&nbsp;%, and the handovers fail mainly in their timing: after the partner has taken the bowl or the box, the robot keeps holding it, or it does not take the bowl that the partner holds out, until the time limit ends the run. Such runs: 351 with noise only in the test runs, 123 after training with the same noise, 96 without noise.</p>
-  <p class="tnote">Executed directly by the robot, all 280 demonstrations with the jitter succeed, and 224 of 280 (80.0&nbsp;%) with the jitter and the offset; the policy trained on the latter still reaches the mean success above.</p>
+  <p class="tnote">Success: runs that complete the task, in the 200 test scenes per role of the first test with three policies (600 runs per role); feasible roles only.</p>
+  <p class="tnote"><b>Hypothesis 1 · experiments 1 and 2.</b> Trained and tested with noise, the mean success drops from 91.8&nbsp;% to 83.8&nbsp;% and 84.6&nbsp;%. The two experiments differ by less than one percentage point, so the result does not hinge on the offset, whose size we could not measure. The bowl and box handovers stay within five percentage points of the first test; jar opening drops most. In 207 of its 234 failed runs in experiment 1 and 163 of 187 in experiment 2, the jar falls over (first test: 6 of 52), in 301 of these 370 runs right after the robot has released it on its stand. Executed directly by the robot, all 280 demonstrations with the jitter succeed, and 224 of 280 (80.0&nbsp;%) with the jitter and the offset; the policy trained on the latter still reaches 84.6&nbsp;%.</p>
+  <p class="tnote"><b>Hypothesis 2 · experiment 3 against experiment 2.</b> With the noise only in the test runs, the mean success drops to 74.0&nbsp;%, about ten percentage points below experiment 2. The handovers then fail mainly in their timing: after the partner has taken the bowl or the box, the robot keeps holding it, or it does not take the bowl that the partner holds out, until the time limit ends the run. Such runs: 351 in experiment 3, 123 in experiment 2, 96 in the first test.</p>
 </section>
 
 <section id="bench" data-c="bench-setup" data-c-label="Public benchmarks: setup and protocol">
